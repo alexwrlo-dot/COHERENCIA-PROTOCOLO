@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es" data-font-level="1" data-theme="fusion">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Coherencia Pro — Suite Clínica PWA de Terapia de Coherencia</title>
+  <meta name="description" content="Aplicación clínica PWA responsiva con tarjetas operativas en vivo, guías rápidas de Terapia de Coherencia, reconsolidación de la memoria y creador de tarjetas límbicas." />
+  <meta name="theme-color" content="#0b132b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Coherencia Pro" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    /* Blindaje crítico inicial anti-FOUC */
+    body { background-color: #070c1f; color: #ffffff; font-family: system-ui, -apple-system, sans-serif; margin: 0; }
+    svg { max-width: 28px; max-height: 28px; }
+    .brand-logo-svg { max-width: 42px; max-height: 42px; }
+    .modal-backdrop { display: none; }
+    .modal-backdrop.open { display: flex; }
+  </style>
+</head>
+<body>
+  <!-- Lienzo Ambiental 3D Glassmorphism (Ondas Coral/Cobalto + Esferas y Anillos Iridiscentes Cian/Violeta) -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="ambient-wave-coral"></div>
+    <div class="ambient-wave-cobalt"></div>
+    <div class="ambient-sphere-iridescent"></div>
+    <div class="ambient-ring-neon"></div>
+    <div class="ambient-sphere-plum"></div>
+  </div>
+
+  <!-- Cabecera Superior Persistente -->
+  <header class="top-header">
+    <div class="header-inner glass-panel">
+      <a href="#inicio" class="brand-group" id="brandHomeLink" aria-label="Ir al inicio de Coherencia Pro">
+        <svg class="brand-logo brand-logo-svg" width="40" height="40" viewBox="0 0 128 128" aria-hidden="true">
+          <defs>
+            <linearGradient id="hdrBg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0b132b"/>
+              <stop offset="50%" stop-color="#1d3587"/>
+              <stop offset="100%" stop-color="#3b224c"/>
+            </linearGradient>
+            <radialGradient id="hdrCoral" cx="78%" cy="22%" r="55%">
+              <stop offset="0%" stop-color="#f28468" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#f28468" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="hdrCyan" cx="22%" cy="78%" r="55%">
+              <stop offset="0%" stop-color="#14e8d8" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#14e8d8" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="128" height="128" rx="28" fill="url(#hdrBg)"/>
+          <rect width="128" height="128" rx="28" fill="url(#hdrCoral)"/>
+          <rect width="128" height="128" rx="28" fill="url(#hdrCyan)"/>
+          <rect x="18" y="18" width="92" height="92" rx="22" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.48)" stroke-width="2.5"/>
+          <circle cx="54" cy="64" r="21" fill="none" stroke="#19f0dc" stroke-width="6"/>
+          <circle cx="74" cy="64" r="21" fill="none" stroke="#fba992" stroke-width="6"/>
+          <circle cx="64" cy="64" r="5.5" fill="#ffffff"/>
+        </svg>
+        <div class="brand-titles">
+          <span class="brand-name">Coherencia Pro</span>
+          <span class="brand-sub">Suite Clínica PWA • Ecker, Hulley &amp; Ticic</span>
+        </div>
+      </a>
+
+      <div class="header-controls">
+        <!-- BOTÓN PARA AGRANDAR EL TEXTO A 3 NIVELES -->
+        <div class="font-sizer-control" role="group" aria-label="Agrandar texto en 3 niveles">
+          <button type="button" class="font-cycle-trigger" id="btnFontCycle" title="Pulsar para agrandar texto (3 niveles)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+            <span id="fontCycleLabel">Nivel 1/3</span>
+          </button>
+          <button type="button" class="font-level-btn active" data-level="1" title="Nivel 1: Texto Estándar (100%)" aria-pressed="true">A</button>
+          <button type="button" class="font-level-btn" data-level="2" title="Nivel 2: Texto Grande (118%)" aria-pressed="false">A+</button>
+          <button type="button" class="font-level-btn" data-level="3" title="Nivel 3: Texto Extra Grande (136%)" aria-pressed="false">A++</button>
+        </div>
+
+        <!-- Selector de Atmósfera Glamorfismo (Fusión / Foto 1 Coral-Cobalto / Foto 2 Cosmos Iridiscente) -->
+        <div class="theme-switcher" role="group" aria-label="Cambiar paleta Glamorfismo">
+          <button type="button" class="theme-dot active" data-set-theme="fusion" title="Atmósfera Fusión (Coral + Cobalto + Cian Iridiscente)" aria-label="Tema Fusión"></button>
+          <button type="button" class="theme-dot" data-set-theme="coral" title="Atmósfera Brisa Coral & Cobalto (Inspirado en Foto 1)" aria-label="Tema Coral y Cobalto"></button>
+          <button type="button" class="theme-dot" data-set-theme="cosmos" title="Atmósfera Cosmos Iridiscente (Inspirado en Foto 2)" aria-label="Tema Cosmos Iridiscente"></button>
+        </div>
+
+        <!-- Temporizador de Sesión de 50 min (Aviso últimos 10 min para Tarjeta Límbica) -->
+        <div class="timer-pill" id="sessionTimerPill" title="Temporizador clínico de 50 min (avisa en los últimos 10 min para redactar la tarjeta)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="timerDisplay">50:00</span>
+          <button type="button" class="timer-btn" id="btnTimerToggle" title="Iniciar / Pausar sesión" aria-label="Iniciar o pausar temporizador">▶</button>
+          <button type="button" class="timer-btn" id="btnTimerReset" title="Reiniciar 50 min" aria-label="Reiniciar temporizador">↺</button>
+        </div>
+
+        <!-- Botón Instalar PWA -->
+        <button type="button" class="glass-action-btn primary-glow" id="btnInstallPwa" title="Instalar aplicación en tu dispositivo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Instalar App</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navegación Principal de Escritorio -->
+  <nav class="desktop-nav" aria-label="Secciones clínicas principales">
+    <div class="desktop-nav-inner glass-panel">
+      <button type="button" class="nav-tab active" data-target="inicio">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Inicio &amp; Ruta PRT</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="tarjetas">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="4" width="20" height="16" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span>Tarjetas en Vivo</span>
+        <span class="nav-badge-count">26</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="guias">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Guías Rápidas</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="exploracion">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span>4 Fichas Guiadas</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="didactico">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg>
+        <span>Reconsolidación &amp; Glosario</span>
+        <span class="nav-badge-count">14</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="laboratorio">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        <span>Tarjeta Límbica</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- CONTENIDO PRINCIPAL SPA -->
+  <main class="app-container" id="mainContent">
+
+    <!-- ==================== SECCIÓN 1: INICIO & MAPA PRT ==================== -->
+    <section class="view-section active" id="view-inicio" aria-labelledby="heading-inicio">
+      <div class="hero-banner glass-panel">
+        <div>
+          <span class="hero-eyebrow">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>
+            Terapia de Coherencia &amp; Reconsolidación de la Memoria
+          </span>
+          <h1 class="hero-title" id="heading-inicio">Asistente Clínico en Vivo para Descubrir, Integrar y Transformar Esquemas Emocionales</h1>
+          <p class="hero-desc">
+            Consulta instantánea en sesión sin esfuerzo contrarrestante: accede a las 26 tarjetas operativas con consignas exactas, guías rápidas por cuadro clínico, fichas interactivas de exploración subcortical y creador de tarjetas límbicas entre sesiones.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="glass-action-btn primary-glow" data-goto="tarjetas">
+              Abrir 26 Tarjetas Operativas →
+            </button>
+            <button type="button" class="glass-action-btn" data-goto="guias">
+              Ver Notas Clínicas y Protocolos
+            </button>
+            <button type="button" class="glass-action-btn" id="btnOpenSosModal">
+              Brújula S.O.S. «¿Qué hago ahora?»
+            </button>
+          </div>
+        </div>
+
+        <!-- Widgets circulares esmerilados inspirados en Foto 1 (glam1.jpg) -->
+        <div class="quick-orb-widgets">
+          <button type="button" class="orb-widget-btn" data-goto="tarjetas" data-filter-phase="descubrimiento">
+            <span class="orb-circle-icon cyan">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <span class="orb-widget-meta">
+              <strong>Descubrimiento</strong>
+              <small>Sacar a luz la PSP</small>
+            </span>
+          </button>
+
+          <button type="button" class="orb-widget-btn" data-goto="tarjetas" data-filter-phase="integracion">
+            <span class="orb-circle-icon coral">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </span>
+            <span class="orb-widget-meta">
+              <strong>Integración</strong>
+              <small>Habitar &amp; Agencia</small>
+            </span>
+          </button>
+
+          <button type="button" class="orb-widget-btn" data-goto="tarjetas" data-filter-phase="transformacion">
+            <span class="orb-circle-icon violet">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </span>
+            <span class="orb-widget-meta">
+              <strong>Yuxtaposición</strong>
+              <small>Desconfirmar B ↔ C</small>
+            </span>
+          </button>
+
+          <button type="button" class="orb-widget-btn" data-goto="laboratorio">
+            <span class="orb-circle-icon emerald">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/></svg>
+            </span>
+            <span class="orb-widget-meta">
+              <strong>Tarjeta Límbica</strong>
+              <small>Últimos 10 min</small>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mapa Interactivo de los 7 Pasos del PRT -->
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Ruta Interactiva del Proceso de Reconsolidación Terapéutica (PRT)</h2>
+          <p class="section-subtitle">Haz clic en cualquier paso para abrir directamente sus tarjetas operativas asociadas.</p>
+        </div>
+      </div>
+      <div class="prt-grid" id="prtStepsContainer"></div>
+
+      <!-- Tarjetas fijadas para la sesión actual -->
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">★ Tus Tarjetas Fijadas para Consulta Rápida</h2>
+          <p class="section-subtitle">Marca con estrella cualquier tarjeta operativa para tenerla siempre lista aquí durante la sesión.</p>
+        </div>
+      </div>
+      <div class="cards-grid" id="pinnedCardsContainer"></div>
+    </section>
+
+    <!-- ==================== SECCIÓN 2: 26 TARJETAS OPERATIVAS ==================== -->
+    <section class="view-section" id="view-tarjetas" aria-labelledby="heading-tarjetas">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" id="heading-tarjetas">Mazo Completo de 26 Tarjetas Operativas en Vivo</h2>
+          <p class="section-subtitle">Consignas exactas y acciones clínicas desde el minuto 1 de la primera consulta hasta la verificación de alta.</p>
+        </div>
+      </div>
+
+      <div class="toolbar-panel glass-panel">
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="opSearchInput" class="glass-input" placeholder="Buscar tarjeta por número, técnica, síntoma o palabra clave..." aria-label="Buscar tarjetas operativas" />
+        </div>
+        <div class="filter-pills" id="opPhaseFilters" role="tablist" aria-label="Filtrar tarjetas por fase clínica">
+          <button type="button" class="filter-pill active" data-phase="todas">Todas (26)</button>
+          <button type="button" class="filter-pill" data-phase="inicio">Inicio / Foco</button>
+          <button type="button" class="filter-pill" data-phase="descubrimiento">Descubrimiento</button>
+          <button type="button" class="filter-pill" data-phase="integracion">Integración</button>
+          <button type="button" class="filter-pill" data-phase="transformacion">Transformación</button>
+          <button type="button" class="filter-pill" data-phase="cierre">Cierre y Alta</button>
+          <button type="button" class="filter-pill" data-phase="favoritas">★ Fijadas</button>
+        </div>
+      </div>
+
+      <div class="cards-grid" id="operationalCardsGrid"></div>
+    </section>
+
+    <!-- ==================== SECCIÓN 3: GUÍAS RÁPIDAS Y PROTOCOLOS ==================== -->
+    <section class="view-section" id="view-guias" aria-labelledby="heading-guias">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" id="heading-guias">Guías Clínicas Rápidas y Protocolos por Cuadro</h2>
+          <p class="section-subtitle">Referencia estructurada en sesión: Notas Clínicas, Control de 2.ª Sesión y Protocolos Especializados.</p>
+        </div>
+      </div>
+
+      <div class="subtabs-bar" id="guidesSubtabs">
+        <button type="button" class="filter-pill active" data-guide-tab="protocolos">Protocolos Clínicos (6 Guías)</button>
+        <button type="button" class="filter-pill" data-guide-tab="notas">3 Notas Clínicas Esenciales</button>
+        <button type="button" class="filter-pill" data-guide-tab="apertura2">Control Apertura 2.ª Sesión (A–E)</button>
+      </div>
+
+      <!-- Subvista: Protocolos Especializados -->
+      <div id="guideTab-protocolos" class="guide-tab-pane">
+        <div class="guides-grid" id="quickGuidesContainer"></div>
+      </div>
+
+      <!-- Subvista: 3 Notas Clínicas -->
+      <div id="guideTab-notas" class="guide-tab-pane" style="display:none;">
+        <div class="notes-stack" id="clinicalNotesContainer"></div>
+      </div>
+
+      <!-- Subvista: Apertura de 2ª Sesión -->
+      <div id="guideTab-apertura2" class="guide-tab-pane" style="display:none;">
+        <div class="clinical-note-card glass-panel" id="homeworkEvalContainer"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 4: 4 FICHAS DE EXPLORACIÓN GUIADA ==================== -->
+    <section class="view-section" id="view-exploracion" aria-labelledby="heading-exploracion">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" id="heading-exploracion">4 Fichas Interactivas de Exploración Guiada</h2>
+          <p class="section-subtitle">Protocolos paso a paso y generador dinámico de raíces subcorticales para aplicar en vivo.</p>
+        </div>
+      </div>
+      <div class="notes-stack" id="guidedSheetsContainer"></div>
+    </section>
+
+    <!-- ==================== SECCIÓN 5: MAZO DIDÁCTICO (14) & GLOSARIO ==================== -->
+    <section class="view-section" id="view-didactico" aria-labelledby="heading-didactico">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" id="heading-didactico">Reconsolidación, Yuxtaposición (14 Tarjetas) y Glosario</h2>
+          <p class="section-subtitle">Precisión técnica para dominar los momentos de cambio transformacional profundo.</p>
+        </div>
+        <div class="subtabs-bar" style="margin-bottom:0;">
+          <button type="button" class="filter-pill active" data-didactic-tab="mazo14">14 Tarjetas Didácticas (D1–D14)</button>
+          <button type="button" class="filter-pill" data-didactic-tab="glosario">Glosario Clínico (14 Términos)</button>
+        </div>
+      </div>
+
+      <div id="didacticTab-mazo14">
+        <div class="cards-grid" id="didacticCardsContainer"></div>
+      </div>
+
+      <div id="didacticTab-glosario" style="display:none;">
+        <div class="toolbar-panel glass-panel">
+          <div class="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="glossarySearchInput" class="glass-input" placeholder="Filtrar término del glosario (ej. PSP, agencia, yuxtaposición...)" aria-label="Buscar en el glosario" />
+          </div>
+        </div>
+        <div class="glossary-grid" id="glossaryContainer"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 6: LABORATORIO DE TARJETA LÍMBICA ==================== -->
+    <section class="view-section" id="view-laboratorio" aria-labelledby="heading-laboratorio">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" id="heading-laboratorio">Estudio de Tarjeta Límbica Entre Sesiones (Últimos 10 Minutos)</h2>
+          <p class="section-subtitle">Co-crea fichas de integración o yuxtaposición en lenguaje límbico visceral, carga modelos clínicos reales o envía por WhatsApp / imprime.</p>
+        </div>
+      </div>
+
+      <div class="studio-layout">
+        <!-- Panel Constructor -->
+        <div class="studio-form-card glass-panel">
+          <div class="form-group">
+            <label for="selectCardModel">Cargar Modelo Clínico Documentado (Ecker, Hulley &amp; Ticic) o Plantilla Guiada:</label>
+            <select id="selectCardModel" class="glass-select">
+              <option value="">— Selecciona una plantilla o modelo real para inspirarte —</option>
+              <option value="tpl-proanti">Plantilla Guiada: Síntesis Pro / Anti-Síntoma</option>
+              <option value="tpl-senal">Plantilla Guiada: Señal en Tiempo Real</option>
+              <option value="tpl-yuxta">Plantilla Guiada: Yuxtaposición Contextual (B ↔ C)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="inputCardType">Tipo de Tarea Entre Sesiones:</label>
+            <select id="inputCardType" class="glass-select">
+              <option value="Integración Pura (Mañana y Noche)">Integración Pura (Lectura Mañana y Noche)</option>
+              <option value="Síntesis Pro / Anti-Síntoma">Síntesis Pro / Anti-Síntoma (Dos Sufrimientos)</option>
+              <option value="Señal en Tiempo Real">Reconocimiento en Tiempo Real (El Síntoma como Señal)</option>
+              <option value="Yuxtaposición Contextual (Paso 3)">Yuxtaposición Contextual (Repeticiones B ↔ C)</option>
+              <option value="Integración de Resistencia">Integración de Resistencia Protectora</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="inputPatientAlias">Alias / Iniciales de Referencia (Privado en tu dispositivo):</label>
+            <input type="text" id="inputPatientAlias" class="glass-input" style="padding-left:0.95rem;" placeholder="Ej. Caso M.R. — Sesión 2" />
+          </div>
+
+          <div class="form-group">
+            <label for="inputLimbicText">Redacción en Lenguaje Límbico (1.ª persona, presente, directa y visceral):</label>
+            <textarea id="inputLimbicText" class="glass-textarea" placeholder="Ejemplo: «Odio cuánto me paraliza esta ansiedad, pero necesito mantenerme en alerta constante porque si bajo la guardia un segundo me tomarán por sorpresa y me harán daño...»"></textarea>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.55rem;">
+            <button type="button" class="card-btn" id="btnAddSalvoconducto">+ Antepone «Odio admitirlo, pero...»</button>
+            <button type="button" class="card-btn" id="btnClearStudio">Limpiar borrador</button>
+          </div>
+        </div>
+
+        <!-- Panel Vista Previa Esmerilada y Exportación -->
+        <div class="studio-preview-card glass-panel">
+          <div class="limbic-index-preview" id="printableLimbicCard">
+            <div class="limbic-preview-top">
+              <div class="limbic-chip-ornament" aria-hidden="true"></div>
+              <span class="op-phase-badge" id="previewTypeBadge">Integración Pura (Mañana y Noche)</span>
+            </div>
+            <div class="limbic-preview-quote" id="previewLimbicQuote">«Escribe o selecciona una plantilla a la izquierda para previsualizar aquí la tarjeta límbica del consultante.»</div>
+            <div class="limbic-preview-footer">
+              <span id="previewAliasLabel">Ficha Personal de Integración</span>
+              <span>Leer sintiendo • Sin forzar cambios</span>
+            </div>
+          </div>
+
+          <!-- Verificador de Calidad Límbica -->
+          <div class="checklist-box no-print">
+            <strong style="display:block; font-size:0.82rem; margin-bottom:0.4rem; color:#a5f3fc;">Verificador Clínico de Lenguaje Límbico:</strong>
+            <label class="checklist-item"><input type="checkbox" checked /> Escrita en 1.ª persona («yo», «mi») y tiempo presente</label>
+            <label class="checklist-item"><input type="checkbox" checked /> Habla DESDE adentro del esquema (sin jerga psicológica)</label>
+            <label class="checklist-item"><input type="checkbox" /> Nombra el sufrimiento mayor evitado y la urgencia del síntoma</label>
+            <label class="checklist-item"><input type="checkbox" /> Resonancia verificada al 100% con el consultante</label>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.55rem;" class="no-print">
+            <button type="button" class="glass-action-btn primary-glow" id="btnCopyLimbicCard">Copiar para WhatsApp / Notas</button>
+            <button type="button" class="glass-action-btn" id="btnSaveLimbicCard">Guardar en Dispositivo</button>
+            <button type="button" class="glass-action-btn" id="btnPrintLimbicCard">Imprimir Ficha</button>
+          </div>
+
+          <!-- Historial Local Privado -->
+          <div style="margin-top:1.25rem;" class="no-print">
+            <strong style="display:block; font-size:0.85rem; margin-bottom:0.55rem;">Fichas Guardadas Localmente (<span id="savedCardsCount">0</span>):</strong>
+            <div id="savedCardsList" style="display:flex; flex-direction:column; gap:0.55rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Galería de los 6 Modelos Reales Documentados -->
+      <div class="section-header" style="margin-top:1.6rem;">
+        <div>
+          <h3 class="section-title">6 Modelos Clínicos Documentados de Tarjetas para Pacientes</h3>
+          <p class="section-subtitle">Casos reales de Bruce Ecker, Laurel Hulley y Robin Ticic. Pulsa «Cargar en Estudio» para adaptarlos.</p>
+        </div>
+      </div>
+      <div class="cards-grid" id="documentedModelsGrid"></div>
+    </section>
+
+  </main>
+
+  <!-- DOCK INFERIOR FLOTANTE GLASSMORPHISM (Móvil y Tablet — Inspirado en Foto 2) -->
+  <nav class="mobile-dock" aria-label="Navegación rápida móvil">
+    <button type="button" class="dock-btn active" data-target="inicio">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span>Inicio</span>
+    </button>
+    <button type="button" class="dock-btn" data-target="tarjetas">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="4" width="20" height="16" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span>26 Tarjetas</span>
+    </button>
+    <button type="button" class="dock-btn" data-target="guias">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>Guías</span>
+    </button>
+    <button type="button" class="dock-btn" data-target="exploracion">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      <span>Fichas</span>
+    </button>
+    <button type="button" class="dock-btn" data-target="didactico">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z"/></svg>
+      <span>Estudio</span>
+    </button>
+    <button type="button" class="dock-btn" data-target="laboratorio">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      <span>Tarjeta</span>
+    </button>
+  </nav>
+
+  <!-- MODAL DE ENFOQUE EN VIVO (Pantalla grande de consulta para leer junto a videollamada) -->
+  <div class="modal-backdrop" id="focusCardModal" role="dialog" aria-modal="true" aria-labelledby="focusModalTitle">
+    <div class="focus-modal-card">
+      <div class="op-card-header">
+        <div class="op-num-group">
+          <span class="op-num" id="focusModalNum">#01</span>
+          <span class="op-phase-badge" id="focusModalPhase">Paso A • Inicio</span>
+        </div>
+        <button type="button" class="card-btn" id="btnCloseFocusModal" aria-label="Cerrar modo enfoque">✕ Cerrar</button>
+      </div>
+      <h3 class="op-title" id="focusModalTitle" style="font-size:1.38rem; margin-top:0.65rem;">Título de Tarjeta</h3>
+      <div class="focus-modal-consigna" id="focusModalConsigna">Consigna exacta...</div>
+      <div class="note-point-item" style="margin-bottom:1.1rem;">
+        <h4>Acción Exacta y Pauta Clínica del Terapeuta</h4>
+        <p id="focusModalAction"></p>
+      </div>
+      <div class="op-card-footer">
+        <div style="display:flex; gap:0.45rem;">
+          <button type="button" class="card-btn" id="btnPrevFocusCard">← Anterior</button>
+          <button type="button" class="card-btn" id="btnNextFocusCard">Siguiente →</button>
+        </div>
+        <button type="button" class="glass-action-btn primary-glow" id="btnCopyFocusConsigna">Copiar Consigna</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BRÚJULA S.O.S. DEL TERAPEUTA -->
+  <div class="modal-backdrop" id="sosCompassModal" role="dialog" aria-modal="true" aria-labelledby="sosModalHeading">
+    <div class="focus-modal-card">
+      <div class="op-card-header" style="margin-bottom:0.75rem;">
+        <span class="note-badge">BRÚJULA CLÍNICA S.O.S. EN SESIÓN</span>
+        <button type="button" class="card-btn" id="btnCloseSosModal">✕ Cerrar</button>
+      </div>
+      <h3 id="sosModalHeading" style="font-size:1.3rem; font-weight:800; margin-bottom:0.85rem;">«¡No sé qué hacer a continuación!» — Reorientación en 20 Segundos</h3>
+      <div class="note-points">
+        <div class="note-point-item">
+          <h4>1. ¿Tengo nítido el síntoma concreto (qué y cuándo)?</h4>
+          <p>Si el problema sigue siendo una etiqueta borrosa («estrés», «depresión», «ira»), detente y pide una escena reciente concreta hasta ver el detonante exacto (Tarjeta #01).</p>
+        </div>
+        <div class="note-point-item">
+          <h4>2. ¿Todavía desconozco PARA QUÉ es necesario el síntoma?</h4>
+          <p>Estás en Descubrimiento (es normal estar a oscuras). Aplica sin interpretar: Completar oraciones 3–5 veces (#07), Privación del síntoma en escena (#08) o Dos pasos si parece subproducto (#09).</p>
+        </div>
+        <div class="note-point-item">
+          <h4>3. ¿Ya asomó la verdad emocional pero el cliente habla «acerca de» ella desde afuera?</h4>
+          <p>Estás en Integración: ¡Quédate ahí, monta la tienda! Invítalo a decirlo en 1.ª persona y presente (#06), haz Ciclismo (#16), conecta hacia arriba a su agencia (#17) y une ambos sufrimientos (#18).</p>
+        </div>
+        <div class="note-point-item">
+          <h4>4. ¿El cliente se bloqueó, cambió de tema o se quedó en blanco?</h4>
+          <p>La resistencia es coherente y protectora. Señálala con suavidad y respeto: «¿De qué peligro o malestar te está cuidando no entrar ahí ahora mismo?» o usa Doble Disociación (pantalla de cine).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificación Toast -->
+  <div class="toast-notification" id="appToast" role="status" aria-live="polite">Copiado al portapapeles</div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
